@@ -1,0 +1,68 @@
+services:
+  mariadb:
+    container_name: mariadb
+    build: ./requirements/mariadb
+    image: mariadb
+    pull_policy: never
+    expose: 
+    - "3306"
+    networks:
+      - inception
+    env_file: .env
+    volumes:
+      - mariadb:/var/lib/mysql
+    restart: on-failure
+
+  wordpress:
+    container_name: wordpress
+    build: ./requirements/wordpress
+    image: wordpress
+    pull_policy: never
+    expose:
+      - "9000"
+    networks:
+      - inception
+    env_file: .env
+    volumes:
+      - wordpress:/var/www/html
+    depends_on:
+      - mariadb
+    restart: on-failure
+
+  nginx:
+    container_name: nginx
+    build: ./requirements/nginx
+    image: nginx
+    pull_policy: never
+    ports:
+      - "443:443"
+    networks:
+      - inception
+    volumes:
+      - wordpress:/var/www/html
+    depends_on:
+      - wordpress
+    restart: on-failure
+
+volumes:
+  mariadb:
+    name: mariadb
+    driver: local
+    driver_opts:
+      o: bind
+      device: /home/ndelhota/data/mariadb
+      type: none
+  
+  wordpress:
+    name: wordpress
+    driver: local
+    driver_opts:
+      o: bind
+      device: /home/ndelhota/data/wordpress
+      type: none
+
+networks:
+  inception:
+    name: inception
+    driver: bridge
+
